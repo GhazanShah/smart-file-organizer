@@ -1,4 +1,5 @@
 import tkinter as tk
+import random
 from organizer import organize_downloads, preview_downloads
 
 def run_organizer():
@@ -20,20 +21,67 @@ def run_organizer():
 def run_preview():
 
     preview = preview_downloads()
+    
+    colors = [
+        "red",
+        "blue",
+        "green",
+        "purple",
+        "orange",
+        "brown",
+        "cyan",
+        "magenta"
+    ]
+    
+    category_colors = {}
 
+    for _, category in preview:
+
+        if category not in category_colors:
+            category_colors[category] = random.choice(colors)
+    
     preview_window = tk.Toplevel(window)
 
     preview_window.title("Preview")
 
     preview_window.geometry("600x400")
 
-    text_box = tk.Text(preview_window)
+    scrollbar = tk.Scrollbar(preview_window)
+
+    scrollbar.pack(side="right", fill="y")
+
+    text_box = tk.Text(
+        preview_window,
+        yscrollcommand=scrollbar.set
+    )
 
     text_box.pack(fill="both", expand=True)
 
-    for line in preview:
-        text_box.insert("end", line + "\n")
+    scrollbar.config(command=text_box.yview)
+    
+    for category, color in category_colors.items():
 
+        text_box.tag_config(
+            category,
+            foreground=color
+        )
+
+    for filename, category in preview:
+
+        text_box.insert("end", filename)
+
+        text_box.insert("end", " -> ")
+
+        text_box.insert(
+            "end",
+            category,
+            category
+        )
+
+        text_box.insert("end", "\n")
+        
+    text_box.config(state="disabled")
+        
     status_label.config(
         text=f"Preview: {len(preview)} files found"
     )

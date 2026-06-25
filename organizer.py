@@ -144,7 +144,7 @@ def preview_downloads():
         category = get_category(item)
 
         preview_list.append(
-            f"{item.name} -> {category}"
+            (item.name, category)
         )
 
     return preview_list
