@@ -46,6 +46,8 @@ def add_category():
             folder.mkdir(exist_ok=True)
             
             save_category(category_name)
+            
+            update_categories_label()
 
             status_label.config(
                 text=f"Created: {category_name}"
@@ -78,6 +80,30 @@ def save_category(category_name):
             file,
             indent=4
         )
+        
+def update_categories_label():
+
+    categories = load_categories()
+
+    text = "Custom Categories:\n"
+
+    if categories:
+
+        text += "\n".join(categories)
+
+    else:
+
+        text += "None"
+
+    categories_label.config(text=text)
+        
+def load_categories():
+
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    return settings["custom_categories"]
         
 def run_preview():
 
@@ -204,5 +230,14 @@ status_label = tk.Label(
 )
 
 status_label.pack()
+
+categories_label = tk.Label(
+    window,
+    text=""
+)
+
+categories_label.pack()
+
+update_categories_label()
 
 window.mainloop()
