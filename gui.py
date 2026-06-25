@@ -1,8 +1,11 @@
 import json
 import tkinter as tk
 from tkinter import filedialog
+from pathlib import Path
 import random
 from organizer import organize_downloads, preview_downloads
+
+
 
 def run_organizer():
 
@@ -11,7 +14,10 @@ def run_organizer():
     window.update()
 
     try:
-        moved_files = organize_downloads()
+        
+        folder = selected_folder or (Path.home() / "Downloads")
+        
+        moved_files = organize_downloads(folder)
 
         status_label.config(
             text=f"Status: Complete! Moved {moved_files} files"
@@ -19,6 +25,7 @@ def run_organizer():
     
     except Exception as error:
         status_label.config(text=f"Error: {error}")
+
 
 
 def add_category():
@@ -63,6 +70,8 @@ def add_category():
 
     create_button.pack()
 
+
+
 def save_category(category_name):
 
     with open("settings.json", "r") as file:
@@ -80,6 +89,8 @@ def save_category(category_name):
             file,
             indent=4
         )
+   
+   
         
 def update_categories_label():
 
@@ -96,6 +107,8 @@ def update_categories_label():
         text += "None"
 
     categories_label.config(text=text)
+
+
         
 def load_categories():
 
@@ -104,10 +117,14 @@ def load_categories():
         settings = json.load(file)
 
     return settings["custom_categories"]
+
+
         
 def run_preview():
+    
+    folder = selected_folder or (Path.home() / "Downloads")
 
-    preview = preview_downloads()
+    preview = preview_downloads(folder)
     
     colors = [
         "red",
@@ -173,12 +190,16 @@ def run_preview():
         text=f"Preview: {len(preview)} files found"
     )
 
+
+
 window = tk.Tk()
 
 window.title("Download Organizer")
 window.geometry("500x300")
 
 selected_folder = None
+
+
 
 def select_folder():
 
@@ -192,13 +213,19 @@ def select_folder():
             text=f"Folder: {selected_folder}"
         )
 
+
+
 folder_button = tk.Button(
     window,
     text="Select Folder",
     command=select_folder
 )
 
+
+
 folder_button.pack(pady=10)
+
+
 
 add_category_button = tk.Button(
     window,
@@ -206,7 +233,11 @@ add_category_button = tk.Button(
     command=add_category
 )
 
+
+
 add_category_button.pack(pady=10)
+
+
 
 preview_button = tk.Button(
     window,
@@ -214,7 +245,11 @@ preview_button = tk.Button(
     command=run_preview
 )
 
+
+
 preview_button.pack(pady=10)
+
+
 
 button = tk.Button(
     window,
@@ -222,22 +257,34 @@ button = tk.Button(
     command=run_organizer
 )
 
+
+
 button.pack(pady=10)
+
+
 
 status_label = tk.Label(
     window,
     text="Status: Ready"
 )
 
+
+
 status_label.pack()
+
+
 
 categories_label = tk.Label(
     window,
     text=""
 )
 
+
+
 categories_label.pack()
 
 update_categories_label()
+
+
 
 window.mainloop()

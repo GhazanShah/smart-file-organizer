@@ -1,9 +1,12 @@
 import shutil
 from pathlib import Path
+import json
 
 
-# Settings
+
 downloads = Path.home() / "Downloads"
+
+
 
 categories = [
     "Images",
@@ -18,11 +21,27 @@ categories = [
     "Others"
 ]
 
-def create_folders():
 
-    for category in categories:
-        folder = downloads / category
-        folder.mkdir(exist_ok=True)
+
+def load_custom_categories():
+
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    return settings["custom_categories"]
+
+
+
+def create_folders(folder):
+
+    all_categories = categories + load_custom_categories()
+
+    for category in all_categories:
+        
+        category_folder = Path(folder) / category
+        
+        category_folder.mkdir(exist_ok=True)
 
     print("Folders created successfully!")
 
@@ -81,7 +100,6 @@ file_types = {
 
 
 
-# Functions
 def get_category(item):
 
     if item.name.endswith(".tar.gz"):
@@ -95,9 +113,10 @@ def get_category(item):
     return file_types.get(extension, "Others")
     
 
-def get_destination(item, category):
 
-    destination = downloads / category / item.name
+def get_destination(item, category, folder):
+
+    destination = Path(folder) / category / item.name
 
     if destination.exists():
 
@@ -110,27 +129,29 @@ def get_destination(item, category):
                 f"{item.suffix}"
             )
 
-            destination = downloads / category / new_name
+            destination = Path(folder) / category / new_name
 
             counter += 1
 
     return destination
 
 
-def move_file(item, category):
 
-    destination = get_destination(item, category)
+def move_file(item, category, folder):
+
+    destination = get_destination(item, category, folder)
 
     shutil.move(str(item), str(destination))
 
     print(f"Moved: {item.name} -> {category}")
 
 
-def preview_downloads():
+
+def preview_downloads(folder):
 
     preview_list = []
 
-    for item in downloads.iterdir():
+    for item in Path(folder).iterdir():
 
         if item.is_dir():
             continue
@@ -150,15 +171,16 @@ def preview_downloads():
     return preview_list
 
 
-def organize_downloads():
 
-    create_folders()
+def organize_downloads(folder):
 
-    print(f"Scanning: {downloads}\n")
+    create_folders(folder)
+
+    print(f"Scanning: {folder}\n")
     
     moved_files = 0
 
-    for item in downloads.iterdir():
+    for item in Path(folder).iterdir():
 
         if item.is_dir():
             if item.name not in categories:
@@ -174,11 +196,13 @@ def organize_downloads():
 
         category = get_category(item)
 
-        move_file(item, category)
+        move_file(item, category, folder)
         
         moved_files += 1
     
     return moved_files   
+
+
         
 if __name__ == "__main__":
     organize_downloads()
