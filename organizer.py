@@ -126,6 +126,29 @@ def move_file(item, category):
     print(f"Moved: {item.name} -> {category}")
 
 
+def preview_downloads():
+
+    preview_list = []
+
+    for item in downloads.iterdir():
+
+        if item.is_dir():
+            continue
+
+        if not item.is_file():
+            continue
+
+        if item.suffix.lower() in [".crdownload", ".part", ".tmp"]:
+            continue
+
+        category = get_category(item)
+
+        preview_list.append(
+            f"{item.name} -> {category}"
+        )
+
+    return preview_list
+
 
 def organize_downloads():
 
