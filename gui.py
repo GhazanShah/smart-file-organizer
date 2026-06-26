@@ -132,14 +132,32 @@ def open_settings():
 
     settings_window.geometry("400x300")
 
-    rules = load_custom_rules()
-
     text_box = tk.Text(
          settings_window,
          height=8
     )
 
     text_box.pack(fill="both")
+    
+    def refresh_rules():
+
+        text_box.config(state="normal")
+
+        text_box.delete("1.0", "end")
+
+        rules = load_custom_rules()
+
+        for category, extensions in rules.items():
+
+            line = (
+                f"{category} -> "
+                f"{', '.join(extensions)}\n"
+            )
+
+            text_box.insert("end", line)
+
+        text_box.config(state="disabled")
+    
     
     category_entry = tk.Entry(settings_window)
     category_entry.pack(pady=5)
@@ -152,6 +170,9 @@ def open_settings():
         category = category_entry.get()
 
         extension = extension_entry.get()
+        
+        if not category or not extension:
+            return
 
         with open("settings.json", "r") as file:
 
@@ -176,6 +197,50 @@ def open_settings():
         status_label.config(
             text=f"Added {extension} to {category}"
         )
+        
+        refresh_rules()
+        
+        category_entry.delete(0, "end")
+        extension_entry.delete(0, "end")
+    
+    
+    def remove_extension():
+
+        category = category_entry.get()
+
+        extension = extension_entry.get()
+        
+        if not category or not extension:
+            return
+
+        with open("settings.json", "r") as file:
+
+            settings = json.load(file)
+
+        if category in settings["custom_categories"]:
+
+            if extension in settings["custom_categories"][category]:
+
+                settings["custom_categories"][category].remove(
+                    extension
+                )
+
+        with open("settings.json", "w") as file:
+
+            json.dump(
+                settings,
+                file,
+                indent=4
+            )
+
+        status_label.config(
+            text=f"Removed {extension} from {category}"
+        )
+        
+        refresh_rules()
+        
+        category_entry.delete(0, "end")
+        extension_entry.delete(0, "end")
 
     add_button = tk.Button(
         settings_window,
@@ -184,18 +249,16 @@ def open_settings():
     )
     
     add_button.pack(pady=5)
+    
+    remove_button = tk.Button(
+        settings_window,
+        text="Remove Extension",
+        command=remove_extension
+    )
 
-    for category, extensions in rules.items():
+    remove_button.pack(pady=5)
 
-        line = (
-            f"{category} -> "
-            f"{', '.join(extensions)}\n"
-        )
-
-        text_box.insert("end", line)
-
-    text_box.config(state="disabled")
-
+    refresh_rules()
 
         
 def run_preview():
