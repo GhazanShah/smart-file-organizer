@@ -115,13 +115,10 @@ def open_settings():
 
     settings_window = tk.Toplevel(window)
     
-    canvas = tk.Canvas(settings_window)
-    scrollbar = tk.Scrollbar(settings_window, orient="vertical", command=canvas.yview)
-    
     settings = load_settings()
 
     settings_window.title("Settings")
-    settings_window.geometry("800x700")
+    settings_window.geometry("700x500")
 
     title_label = tk.Label(
         settings_window,
@@ -161,37 +158,25 @@ def open_settings():
         pady=10
     )
 
-    ext_listbox = tk.Listbox(settings_window)
-    ext_listbox.pack(fill="both", expand=True, padx=10, pady=10)
-    
-    
 
-    rules_list = tk.Text(
+    tk.Label(
         settings_window,
-        height=10
+        text="Extensions"
+    ).pack()
+
+    ext_listbox = tk.Listbox(settings_window)
+    
+    ext_listbox = tk.Listbox(
+        settings_window,
+        height=8
     )
 
-    rules_list.pack(
-        fill="both",
-        expand=True,
+    ext_listbox.pack(
+        fill="x",
         padx=10,
         pady=10
     )
-
-    rules_list.config(state="normal")
-
-    with open("settings.json", "r") as file:
-
-        settings = json.load(file)
-
-    for rule_name in settings["rules"]:
-
-        rules_list.insert(
-            "end",
-            f"{rule_name}\n"
-        )
-
-    rules_list.config(state="disabled")
+    
 
     def refresh_rule_info():
 
@@ -208,8 +193,6 @@ def open_settings():
 
         rule_info.config(
             text=
-            f"Extensions:\n"
-            f"{', '.join(extensions)}\n\n"
             f"Destination:\n"
             f"{destination or 'Default Folder'}"
         )
