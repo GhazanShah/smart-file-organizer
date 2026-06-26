@@ -88,293 +88,156 @@ def get_category_list():
 
 
 
+def get_rule_list():
+
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    return list(
+        settings["rules"].keys()
+    )
+
+
+
 def open_settings():
 
     settings_window = tk.Toplevel(window)
 
     settings_window.title("Settings")
+    settings_window.geometry("500x400")
 
-    settings_window.geometry("500x500")
-
-    text_box = tk.Text(
-         settings_window,
-         height=8
+    title_label = tk.Label(
+        settings_window,
+        text="Rule Manager",
+        font=("Arial", 14, "bold")
     )
 
-    text_box.pack(fill="both")
-    
-    def refresh_rules():
+    title_label.pack(pady=10)
 
-        text_box.config(state="normal")
+    rule_frame = tk.Frame(settings_window)
+    rule_frame.pack(pady=5)
 
-        text_box.delete("1.0", "end")
+    tk.Label(
+        rule_frame,
+        text="Rule:"
+    ).pack(side="left")
 
-        rules = load_custom_rules()
+    rule_var = tk.StringVar()
 
-        for category, extensions in rules.items():
-
-            line = (
-                f"{category} -> "
-                f"{', '.join(extensions)}\n"
-            )
-
-            text_box.insert("end", line)
-
-        text_box.config(state="disabled")
-    
-    
-    
-    category_frame = tk.Frame(settings_window)
-    category_frame.pack(pady=5)
-
-    tk.Label(category_frame, text="Category:").pack(side="left")
-
-    category_var = tk.StringVar()
-
-    category_dropdown = tk.OptionMenu(
-        category_frame,
-        category_var,
-        *get_category_list()
+    rule_dropdown = tk.OptionMenu(
+        rule_frame,
+        rule_var,
+        *get_rule_list()
     )
 
-    category_dropdown.pack(side="left")
-    
+    rule_dropdown.pack(side="left")
 
+    rule_info = tk.Label(
+        settings_window,
+        justify="left",
+        anchor="w"
+    )
 
-    def add_category():
+    rule_info.pack(
+        fill="x",
+        padx=10,
+        pady=10
+    )
 
-        category = category_var.get()
+    rules_list = tk.Text(
+        settings_window,
+        height=10
+    )
 
-        if not category:
-            return
+    rules_list.pack(
+        fill="both",
+        expand=True,
+        padx=10,
+        pady=10
+    )
 
-        save_category(category)
+    rules_list.config(state="normal")
 
-        status_label.config(
-            text=f"Created: {category}"
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    for rule_name in settings["rules"]:
+
+        rules_list.insert(
+            "end",
+            f"{rule_name}\n"
         )
 
-        refresh_rules()
+    rules_list.config(state="disabled")
 
-        category_var.set("")
+    def refresh_rule_info():
 
+        rule = rule_var.get()
 
-    def delete_category():
-
-        category = category_var.get()
-
-        if not category:
-            return
-
-        with open("settings.json", "r") as file:
-
-            settings = json.load(file)
-
-        if category in settings["custom_categories"]:
-
-            del settings["custom_categories"][category]
-
-        with open("settings.json", "w") as file:
-
-            json.dump(
-                settings,
-                file,
-                indent=4
-            )
-
-        status_label.config(
-            text=f"Deleted {category}"
-        )
-
-        refresh_rules()
-
-        category_var.set("")
-
-
-#    add_category_button = tk.Button(
-#        settings_window,
-#        text="Add Category",
-#        command=add_category
-#    )
-
-#    add_category_button.pack(pady=10)
-    
-    
-#    delete_category_button = tk.Button(
-#        settings_window,
-#        text="Delete Category",
-#        command=delete_category
-#    )
-
-#    delete_category_button.pack(pady=5)
-
-
-
-    def add_extension():
-
-        category = category_var.get()
-
-        extension = extension_entry.get()
-        
-        if not category or not extension:
+        if not rule:
             return
 
         with open("settings.json", "r") as file:
 
             settings = json.load(file)
 
-        if category in settings["custom_categories"]:
+        extensions = settings["rules"][rule]["extensions"]
 
-            if extension not in settings["custom_categories"][category]:
+        destination = settings["rules"][rule]["destination"]
 
-                settings["custom_categories"][category].append(
-                    extension
-                )
-
-        with open("settings.json", "w") as file:
-
-            json.dump(
-                settings,
-                file,
-                indent=4
-            )
-
-        status_label.config(
-            text=f"Added {extension} to {category}"
+        rule_info.config(
+            text=
+            f"Extensions:\n"
+            f"{', '.join(extensions)}\n\n"
+            f"Destination:\n"
+            f"{destination or 'Default Folder'}"
         )
-        
-        refresh_rules()
-        
-        category_entry.delete(0, "end")
-        extension_entry.set("")
-    
-    
-    def remove_extension():
 
-        category = category_var.get()
+    rule_var.trace_add(
+        "write",
+        lambda *args: refresh_rule_info()
+    )
 
-        extension = extension_entry.get()
-        
-        if not category or not extension:
-            return
+    rules = get_rule_list()
 
-        with open("settings.json", "r") as file:
+    if rules:
 
-            settings = json.load(file)
+        rule_var.set(rules[0])
 
-        if category in settings["custom_categories"]:
-
-            if extension in settings["custom_categories"][category]:
-
-                settings["custom_categories"][category].remove(
-                    extension
-                )
-
-        with open("settings.json", "w") as file:
-
-            json.dump(
-                settings,
-                file,
-                indent=4
-            )
-
-        status_label.config(
-            text=f"Removed {extension} from {category}"
-        )
-        
-        refresh_rules()
-        
-        category_entry.delete(0, "end")
-        extension_entry.set("")
-
-#    add_button = tk.Button(
-#        settings_window,
-#        text="Add Extension",
-#        command=add_extension
-#    )
-    
-#    add_button.pack(pady=5)
-    
-#    remove_button = tk.Button(
-#        settings_window,
-#        text="Remove Extension",
-#        command=remove_extension
-#    )
-
-#    remove_button.pack(pady=5)
-
-    refresh_rules()
 
         
+
 def run_preview():
-    
+
     folder = selected_folder or (Path.home() / "Downloads")
 
     preview = preview_downloads(folder)
-    
-    colors = [
-        "red",
-        "blue",
-        "green",
-        "purple",
-        "orange",
-        "brown",
-        "cyan",
-        "magenta"
-    ]
-    
-    category_colors = {}
+
+    preview_text.config(state="normal")
+
+    preview_text.delete("1.0", "end")
+
+    counts = {}
 
     for _, category in preview:
 
-        if category not in category_colors:
-            category_colors[category] = random.choice(colors)
-    
-    preview_window = tk.Toplevel(window)
+        counts[category] = counts.get(category, 0) + 1
 
-    preview_window.title("Preview")
+    for category, count in sorted(counts.items()):
 
-    preview_window.geometry("600x400")
-
-    scrollbar = tk.Scrollbar(preview_window)
-
-    scrollbar.pack(side="right", fill="y")
-
-    text_box = tk.Text(
-        preview_window,
-        yscrollcommand=scrollbar.set
-    )
-
-    text_box.pack(fill="both", expand=True)
-
-    scrollbar.config(command=text_box.yview)
-    
-    for category, color in category_colors.items():
-
-        text_box.tag_config(
-            category,
-            foreground=color
-        )
-
-    for filename, category in preview:
-
-        text_box.insert("end", filename)
-
-        text_box.insert("end", " -> ")
-
-        text_box.insert(
+        preview_text.insert(
             "end",
-            category,
-            category
+            f"{count} files will be moved to {category}\n"
         )
 
-        text_box.insert("end", "\n")
-        
-    text_box.config(state="disabled")
-        
+    preview_text.config(state="disabled")
+
     status_label.config(
-        text=f"Preview: {len(preview)} files found"
+        text=f"Preview complete: {len(preview)} files"
     )
+
 
 
 def select_folder():
@@ -393,7 +256,7 @@ def select_folder():
 window = tk.Tk()
 
 window.title("Smart File Organizer")
-window.geometry("700x500")
+window.geometry("700x600")
 
 selected_folder = None
 
@@ -505,13 +368,16 @@ preview_frame.pack(
 )
 
 
-preview_label = tk.Label(
+preview_text = tk.Text(
     preview_frame,
-    text="Preview results will appear here"
+    height=10
 )
 
-preview_label.pack(
-    pady=20
+preview_text.pack(
+    fill="both",
+    expand=True,
+    padx=5,
+    pady=5
 )
 
 
