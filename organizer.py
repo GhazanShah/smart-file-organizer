@@ -220,8 +220,9 @@ def organize_downloads(folder):
     return moved_files   
 
 
+
+
         
 if __name__ == "__main__":
-    organize_downloads()
-
+    organize_downloads(Path.home() / "Downloads")
 

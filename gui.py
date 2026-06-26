@@ -3,7 +3,11 @@ import tkinter as tk
 from tkinter import filedialog
 from pathlib import Path
 import random
-from organizer import organize_downloads, preview_downloads
+from organizer import (
+    organize_downloads,
+    preview_downloads,
+    load_custom_rules
+)
 
 
 
@@ -120,6 +124,55 @@ def load_categories():
 
 
 
+def open_settings():
+
+    settings_window = tk.Toplevel(window)
+
+    settings_window.title("Settings")
+
+    settings_window.geometry("400x300")
+
+    rules = load_custom_rules()
+
+    text_box = tk.Text(
+         settings_window,
+         height=8
+    )
+
+    text_box.pack(fill="both")
+    
+    category_entry = tk.Entry(settings_window)
+    category_entry.pack(pady=5)
+
+    extension_entry = tk.Entry(settings_window)
+    extension_entry.pack(pady=5)
+
+    def add_extension():
+
+        category = category_entry.get()
+
+        extension = extension_entry.get()
+
+    add_button = tk.Button(
+        settings_window,
+        text="Add Extension",
+        command=add_extension
+    )
+    
+    add_button.pack(pady=5)
+
+    for category, extensions in rules.items():
+
+        line = (
+            f"{category} -> "
+            f"{', '.join(extensions)}\n"
+        )
+
+        text_box.insert("end", line)
+
+    text_box.config(state="disabled")
+
+
         
 def run_preview():
     
@@ -222,8 +275,6 @@ folder_button = tk.Button(
     command=select_folder
 )
 
-
-
 folder_button.pack(pady=10)
 
 
@@ -234,9 +285,17 @@ add_category_button = tk.Button(
     command=add_category
 )
 
-
-
 add_category_button.pack(pady=10)
+
+
+
+settings_button = tk.Button(
+    window,
+    text="Settings",
+    command=open_settings
+)
+
+settings_button.pack(pady=10)
 
 
 
@@ -245,8 +304,6 @@ preview_button = tk.Button(
     text="Preview",
     command=run_preview
 )
-
-
 
 preview_button.pack(pady=10)
 
@@ -258,8 +315,6 @@ button = tk.Button(
     command=run_organizer
 )
 
-
-
 button.pack(pady=10)
 
 
@@ -268,8 +323,6 @@ status_label = tk.Label(
     window,
     text="Status: Ready"
 )
-
-
 
 status_label.pack()
 
@@ -280,11 +333,11 @@ categories_label = tk.Label(
     text=""
 )
 
-
-
 categories_label.pack()
 
 update_categories_label()
+
+
 
 
 
