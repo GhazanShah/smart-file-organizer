@@ -153,6 +153,30 @@ def open_settings():
 
         extension = extension_entry.get()
 
+        with open("settings.json", "r") as file:
+
+            settings = json.load(file)
+
+        if category in settings["custom_categories"]:
+
+            if extension not in settings["custom_categories"][category]:
+
+                settings["custom_categories"][category].append(
+                    extension
+                )
+
+        with open("settings.json", "w") as file:
+
+            json.dump(
+                settings,
+                file,
+                indent=4
+            )
+
+        status_label.config(
+            text=f"Added {extension} to {category}"
+        )
+
     add_button = tk.Button(
         settings_window,
         text="Add Extension",
