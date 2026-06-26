@@ -1,15 +1,71 @@
 {
-    "custom_categories": {
-        "Anime": [
-            ".mkv",
-            ".avi"
-        ],
-        "Minecraft": [
-            ".jar",
-            ".zip"
-        ],
-        "Films": [
-            ".iso"
-        ]
+    "rules": {
+        "Documents": {
+            "extensions": [
+                ".pdf",
+                ".doc",
+                ".docx",
+                ".txt",
+                ".ppt",
+                ".pptx",
+                ".xls",
+                ".xlsx"
+            ],
+            "destination": ""
+        },
+
+        "Images": {
+            "extensions": [
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".webp",
+                ".svg"
+            ],
+            "destination": ""
+        },
+
+        "Videos": {
+            "extensions": [
+                ".mp4",
+                ".mkv",
+                ".avi",
+                ".mov",
+                ".webm"
+            ],
+            "destination": ""
+        },
+
+        "Music": {
+            "extensions": [
+                ".mp3",
+                ".wav",
+                ".flac",
+                ".ogg"
+            ],
+            "destination": ""
+        },
+
+        "Archives": {
+            "extensions": [
+                ".zip",
+                ".rar",
+                ".7z",
+                ".tar",
+                ".gz"
+            ],
+            "destination": ""
+        },
+
+        "Programs": {
+            "extensions": [
+                ".deb",
+                ".AppImage",
+                ".exe",
+                ".msi"
+            ],
+            "destination": ""
+        }
     }
 }

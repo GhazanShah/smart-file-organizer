@@ -30,7 +30,7 @@ def load_custom_categories():
         settings = json.load(file)
 
     return list(
-        settings["custom_categories"].keys()
+        settings["rules"].keys()
     )
 
 
@@ -41,7 +41,7 @@ def load_custom_rules():
 
         settings = json.load(file)
 
-    return settings["custom_categories"]
+    return settings["rules"]
 
 
 
@@ -121,9 +121,9 @@ def get_category(item):
     
     custom_rules = load_custom_rules()
 
-    for category, extensions in custom_rules.items():
+    for category, rules in custom_rules.items():
 
-        if extension in extensions:
+        if extension in rules["extensions"]:
             return category
 
     if extension not in file_types:

@@ -77,14 +77,14 @@ def load_categories():
 
         settings = json.load(file)
 
-    return settings["custom_categories"]
+    return settings["rules"]
 
 
 
 def get_category_list():
     with open("settings.json", "r") as file:
         settings = json.load(file)
-    return list(settings["custom_categories"].keys())
+    return list(settings["rules"].keys())
 
 
 
@@ -191,22 +191,22 @@ def open_settings():
         category_var.set("")
 
 
-    add_category_button = tk.Button(
-    settings_window,
-    text="Add Category",
-    command=add_category
-)
+#    add_category_button = tk.Button(
+#        settings_window,
+#        text="Add Category",
+#        command=add_category
+#    )
 
-    add_category_button.pack(pady=10)
+#    add_category_button.pack(pady=10)
     
     
-    delete_category_button = tk.Button(
-        settings_window,
-        text="Delete Category",
-        command=delete_category
-    )
+#    delete_category_button = tk.Button(
+#        settings_window,
+#        text="Delete Category",
+#        command=delete_category
+#    )
 
-    delete_category_button.pack(pady=5)
+#    delete_category_button.pack(pady=5)
 
 
 
@@ -287,21 +287,21 @@ def open_settings():
         category_entry.delete(0, "end")
         extension_entry.set("")
 
-    add_button = tk.Button(
-        settings_window,
-        text="Add Extension",
-        command=add_extension
-    )
+#    add_button = tk.Button(
+#        settings_window,
+#        text="Add Extension",
+#        command=add_extension
+#    )
     
-    add_button.pack(pady=5)
+#    add_button.pack(pady=5)
     
-    remove_button = tk.Button(
-        settings_window,
-        text="Remove Extension",
-        command=remove_extension
-    )
+#    remove_button = tk.Button(
+#        settings_window,
+#        text="Remove Extension",
+#        command=remove_extension
+#    )
 
-    remove_button.pack(pady=5)
+#    remove_button.pack(pady=5)
 
     refresh_rules()
 
@@ -377,16 +377,6 @@ def run_preview():
     )
 
 
-
-window = tk.Tk()
-
-window.title("Download Organizer")
-window.geometry("600x400")
-
-selected_folder = None
-
-
-
 def select_folder():
 
     global selected_folder
@@ -395,73 +385,156 @@ def select_folder():
 
     if selected_folder:
 
-        status_label.config(
-            text=f"Folder: {selected_folder}"
+        folder_label.config(
+            text=selected_folder
         )
 
 
+window = tk.Tk()
+
+window.title("Smart File Organizer")
+window.geometry("700x500")
+
+selected_folder = None
+
+
+title_label = tk.Label(
+    window,
+    text="Smart File Organizer",
+    font=("Arial", 18, "bold")
+)
+
+title_label.pack(pady=10)
+
+
+folder_frame = tk.LabelFrame(
+    window,
+    text="Source Folder"
+)
+
+folder_frame.pack(
+    fill="x",
+    padx=10,
+    pady=5
+)
+
 
 folder_button = tk.Button(
-    window,
-    text="Select Folder",
+    folder_frame,
+    text="Browse",
     command=select_folder
 )
 
-folder_button.pack(pady=10)
-
-
-
-
-settings_button = tk.Button(
-    window,
-    text="Settings",
-    command=open_settings
+folder_button.pack(
+    side="left",
+    padx=10,
+    pady=10
 )
 
-settings_button.pack(pady=10)
 
+folder_label = tk.Label(
+    folder_frame,
+    text="No folder selected"
+)
+
+folder_label.pack(
+    side="left",
+    padx=10
+)
+
+
+actions_frame = tk.LabelFrame(
+    window,
+    text="Actions"
+)
+
+actions_frame.pack(
+    fill="x",
+    padx=10,
+    pady=5
+)
 
 
 preview_button = tk.Button(
-    window,
+    actions_frame,
     text="Preview",
     command=run_preview
 )
 
-preview_button.pack(pady=10)
+preview_button.pack(
+    side="left",
+    padx=10,
+    pady=10
+)
 
 
-
-button = tk.Button(
-    window,
-    text="Organize Downloads",
+organize_button = tk.Button(
+    actions_frame,
+    text="Organize",
     command=run_organizer
 )
 
-button.pack(pady=10)
+organize_button.pack(
+    side="left",
+    padx=10
+)
 
+
+settings_button = tk.Button(
+    actions_frame,
+    text="Settings",
+    command=open_settings
+)
+
+settings_button.pack(
+    side="left",
+    padx=10
+)
+
+
+preview_frame = tk.LabelFrame(
+    window,
+    text="Preview Results"
+)
+
+preview_frame.pack(
+    fill="both",
+    expand=True,
+    padx=10,
+    pady=10
+)
+
+
+preview_label = tk.Label(
+    preview_frame,
+    text="Preview results will appear here"
+)
+
+preview_label.pack(
+    pady=20
+)
+
+
+status_frame = tk.LabelFrame(
+    window,
+    text="Status"
+)
+
+status_frame.pack(
+    fill="x",
+    padx=10,
+    pady=5
+)
 
 
 status_label = tk.Label(
-    window,
-    text="Status: Ready"
+    status_frame,
+    text="Ready"
 )
 
-status_label.pack()
-
-
-
-categories_label = tk.Label(
-    window,
-    text=""
+status_label.pack(
+    pady=5
 )
-
-categories_label.pack()
-
-update_categories_label()
-
-
-
 
 
 window.mainloop()
