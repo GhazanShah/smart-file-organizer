@@ -336,7 +336,7 @@ def run_preview():
 window = tk.Tk()
 
 window.title("Download Organizer")
-window.geometry("500x300")
+window.geometry("600x400")
 
 selected_folder = None
 

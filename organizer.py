@@ -29,7 +29,9 @@ def load_custom_categories():
 
         settings = json.load(file)
 
-    return settings["custom_categories"]
+    return list(
+        settings["custom_categories"].keys()
+    )
 
 
 
