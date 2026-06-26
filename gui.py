@@ -81,6 +81,13 @@ def load_categories():
 
 
 
+def get_category_list():
+    with open("settings.json", "r") as file:
+        settings = json.load(file)
+    return list(settings["custom_categories"].keys())
+
+
+
 def open_settings():
 
     settings_window = tk.Toplevel(window)
@@ -116,16 +123,27 @@ def open_settings():
         text_box.config(state="disabled")
     
     
-    category_entry = tk.Entry(settings_window)
-    category_entry.pack(pady=5)
+    
+    category_frame = tk.Frame(settings_window)
+    category_frame.pack(pady=5)
 
-    extension_entry = tk.Entry(settings_window)
-    extension_entry.pack(pady=5)
+    tk.Label(category_frame, text="Category:").pack(side="left")
+
+    category_var = tk.StringVar()
+
+    category_dropdown = tk.OptionMenu(
+        category_frame,
+        category_var,
+        *get_category_list()
+    )
+
+    category_dropdown.pack(side="left")
+    
 
 
     def add_category():
 
-        category = category_entry.get()
+        category = category_var.get()
 
         if not category:
             return
@@ -138,12 +156,12 @@ def open_settings():
 
         refresh_rules()
 
-        category_entry.delete(0, "end")
+        category_var.set("")
 
 
     def delete_category():
 
-        category = category_entry.get()
+        category = category_var.get()
 
         if not category:
             return
@@ -170,7 +188,7 @@ def open_settings():
 
         refresh_rules()
 
-        category_entry.delete(0, "end")
+        category_var.set("")
 
 
     add_category_button = tk.Button(
@@ -194,7 +212,7 @@ def open_settings():
 
     def add_extension():
 
-        category = category_entry.get()
+        category = category_var.get()
 
         extension = extension_entry.get()
         
@@ -228,12 +246,12 @@ def open_settings():
         refresh_rules()
         
         category_entry.delete(0, "end")
-        extension_entry.delete(0, "end")
+        extension_entry.set("")
     
     
     def remove_extension():
 
-        category = category_entry.get()
+        category = category_var.get()
 
         extension = extension_entry.get()
         
@@ -267,7 +285,7 @@ def open_settings():
         refresh_rules()
         
         category_entry.delete(0, "end")
-        extension_entry.delete(0, "end")
+        extension_entry.set("")
 
     add_button = tk.Button(
         settings_window,

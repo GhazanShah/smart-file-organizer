@@ -8,8 +8,6 @@
             ".jar",
             ".zip"
         ],
-        "Movies": [],
-        "Games": [],
         "Films": [
             ".iso"
         ]
