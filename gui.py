@@ -32,49 +32,6 @@ def run_organizer():
 
 
 
-def add_category():
-
-    category_window = tk.Toplevel(window)
-
-    category_window.title("Add Category")
-
-    category_window.geometry("300x120")
-
-    entry = tk.Entry(category_window)
-
-    entry.pack(pady=10)
-
-    def create_category():
-
-        category_name = entry.get()
-
-        if category_name:
-
-            from pathlib import Path
-
-            folder = Path.home() / "Downloads" / category_name
-
-            folder.mkdir(exist_ok=True)
-            
-            save_category(category_name)
-            
-            update_categories_label()
-
-            status_label.config(
-                text=f"Created: {category_name}"
-            )
-
-            category_window.destroy()
-
-    create_button = tk.Button(
-        category_window,
-        text="Create",
-        command=create_category
-    )
-
-    create_button.pack()
-
-
 
 def save_category(category_name):
 
@@ -130,7 +87,7 @@ def open_settings():
 
     settings_window.title("Settings")
 
-    settings_window.geometry("400x300")
+    settings_window.geometry("500x500")
 
     text_box = tk.Text(
          settings_window,
@@ -164,6 +121,76 @@ def open_settings():
 
     extension_entry = tk.Entry(settings_window)
     extension_entry.pack(pady=5)
+
+
+    def add_category():
+
+        category = category_entry.get()
+
+        if not category:
+            return
+
+        save_category(category)
+
+        status_label.config(
+            text=f"Created: {category}"
+        )
+
+        refresh_rules()
+
+        category_entry.delete(0, "end")
+
+
+    def delete_category():
+
+        category = category_entry.get()
+
+        if not category:
+            return
+
+        with open("settings.json", "r") as file:
+
+            settings = json.load(file)
+
+        if category in settings["custom_categories"]:
+
+            del settings["custom_categories"][category]
+
+        with open("settings.json", "w") as file:
+
+            json.dump(
+                settings,
+                file,
+                indent=4
+            )
+
+        status_label.config(
+            text=f"Deleted {category}"
+        )
+
+        refresh_rules()
+
+        category_entry.delete(0, "end")
+
+
+    add_category_button = tk.Button(
+    settings_window,
+    text="Add Category",
+    command=add_category
+)
+
+    add_category_button.pack(pady=10)
+    
+    
+    delete_category_button = tk.Button(
+        settings_window,
+        text="Delete Category",
+        command=delete_category
+    )
+
+    delete_category_button.pack(pady=5)
+
+
 
     def add_extension():
 
@@ -364,15 +391,6 @@ folder_button = tk.Button(
 
 folder_button.pack(pady=10)
 
-
-
-add_category_button = tk.Button(
-    window,
-    text="Add Category",
-    command=add_category
-)
-
-add_category_button.pack(pady=10)
 
 
 
