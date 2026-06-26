@@ -1,7 +1,6 @@
 {
-    "custom_categories": [
-        "Anime",
-        "Minecraft",
-        "Videos"
-    ]
+    "custom_categories": {
+        "Anime": [".mkv", ".mp4"],
+        "Minecraft": [".jar", ".zip"]
+    }
 }

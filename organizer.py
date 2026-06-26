@@ -33,6 +33,16 @@ def load_custom_categories():
 
 
 
+def load_custom_rules():
+
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    return settings["custom_categories"]
+
+
+
 def create_folders(folder):
 
     all_categories = categories + load_custom_categories()
@@ -106,6 +116,13 @@ def get_category(item):
         return "Archives"
 
     extension = item.suffix.lower()
+    
+    custom_rules = load_custom_rules()
+
+    for category, extensions in custom_rules.items():
+
+        if extension in extensions:
+            return category
 
     if extension not in file_types:
         print(f"Unknown extension: {extension}")
@@ -206,3 +223,5 @@ def organize_downloads(folder):
         
 if __name__ == "__main__":
     organize_downloads()
+
+
