@@ -11,9 +11,8 @@
                 ".xls",
                 ".xlsx"
             ],
-            "destination": ""
+            "destination": "/home/ghazan/Downloads"
         },
-
         "Images": {
             "extensions": [
                 ".jpg",
@@ -25,7 +24,6 @@
             ],
             "destination": ""
         },
-
         "Videos": {
             "extensions": [
                 ".mp4",
@@ -36,7 +34,6 @@
             ],
             "destination": ""
         },
-
         "Music": {
             "extensions": [
                 ".mp3",
@@ -46,7 +43,6 @@
             ],
             "destination": ""
         },
-
         "Archives": {
             "extensions": [
                 ".zip",
@@ -57,7 +53,6 @@
             ],
             "destination": ""
         },
-
         "Programs": {
             "extensions": [
                 ".deb",

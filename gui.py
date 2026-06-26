@@ -105,7 +105,7 @@ def open_settings():
     settings_window = tk.Toplevel(window)
 
     settings_window.title("Settings")
-    settings_window.geometry("500x400")
+    settings_window.geometry("500x600")
 
     title_label = tk.Label(
         settings_window,
@@ -144,6 +144,8 @@ def open_settings():
         padx=10,
         pady=10
     )
+    
+    
 
     rules_list = tk.Text(
         settings_window,
@@ -194,6 +196,47 @@ def open_settings():
             f"Destination:\n"
             f"{destination or 'Default Folder'}"
         )
+        
+    
+    def change_destination():
+
+        rule = rule_var.get()
+
+        if not rule:
+            return
+
+        destination = filedialog.askdirectory()
+
+        if not destination:
+            return
+
+        with open("settings.json", "r") as file:
+
+            settings = json.load(file)
+
+        settings["rules"][rule]["destination"] = destination
+
+        with open("settings.json", "w") as file:
+
+            json.dump(
+                settings,
+                file,
+                indent=4
+            )
+
+        refresh_rule_info()
+        
+
+        
+    destination_button = tk.Button(
+        settings_window,
+        text="Change Destination",
+        command=change_destination
+    )
+
+    destination_button.pack(pady=5)        
+        
+        
 
     rule_var.trace_add(
         "write",
