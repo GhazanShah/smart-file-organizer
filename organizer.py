@@ -135,7 +135,32 @@ def get_category(item):
 
 def get_destination(item, category, folder):
 
-    destination = Path(folder) / category / item.name
+    with open("settings.json", "r") as file:
+
+        settings = json.load(file)
+
+    custom_destination = (
+        settings["rules"]
+        .get(category, {})
+        .get("destination", "")
+    )
+
+    if custom_destination:
+
+        destination_folder = Path(custom_destination)
+
+    else:
+
+        destination_folder = Path(folder) / category
+
+    destination_folder.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    destination = (
+        destination_folder / item.name
+    )
 
     if destination.exists():
 
@@ -148,7 +173,9 @@ def get_destination(item, category, folder):
                 f"{item.suffix}"
             )
 
-            destination = Path(folder) / category / new_name
+            destination = (
+                destination_folder / new_name
+            )
 
             counter += 1
 

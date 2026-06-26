@@ -11,7 +11,7 @@
                 ".xls",
                 ".xlsx"
             ],
-            "destination": "/home/ghazan/Downloads"
+            "destination": "/home/ghazan/Test/Documents"
         },
         "Images": {
             "extensions": [
