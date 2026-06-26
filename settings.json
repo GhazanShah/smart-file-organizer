@@ -7,6 +7,9 @@
         "Minecraft": [
             ".jar",
             ".zip"
+        ],
+        "Movies": [
+            ".mp4"
         ]
     }
 }

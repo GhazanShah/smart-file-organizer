@@ -82,9 +82,9 @@ def save_category(category_name):
 
         settings = json.load(file)
 
-    settings["custom_categories"].append(
-        category_name
-    )
+    if category_name not in settings["custom_categories"]:
+
+        settings["custom_categories"][category_name] = []
 
     with open("settings.json", "w") as file:
 
