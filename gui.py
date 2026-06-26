@@ -11,6 +11,17 @@ from organizer import (
 
 
 
+def load_settings():
+    with open("settings.json", "r") as f:
+        return json.load(f)
+
+
+def save_settings(settings):
+    with open("settings.json", "w") as f:
+        json.dump(settings, f, indent=4)
+
+
+
 def run_organizer():
 
     status_label.config(text="Status: Organizing...")
@@ -103,9 +114,14 @@ def get_rule_list():
 def open_settings():
 
     settings_window = tk.Toplevel(window)
+    
+    canvas = tk.Canvas(settings_window)
+    scrollbar = tk.Scrollbar(settings_window, orient="vertical", command=canvas.yview)
+    
+    settings = load_settings()
 
     settings_window.title("Settings")
-    settings_window.geometry("500x600")
+    settings_window.geometry("800x700")
 
     title_label = tk.Label(
         settings_window,
@@ -128,7 +144,7 @@ def open_settings():
     rule_dropdown = tk.OptionMenu(
         rule_frame,
         rule_var,
-        *get_rule_list()
+        *settings["rules"].keys()
     )
 
     rule_dropdown.pack(side="left")
@@ -144,6 +160,9 @@ def open_settings():
         padx=10,
         pady=10
     )
+
+    ext_listbox = tk.Listbox(settings_window)
+    ext_listbox.pack(fill="both", expand=True, padx=10, pady=10)
     
     
 
@@ -181,9 +200,7 @@ def open_settings():
         if not rule:
             return
 
-        with open("settings.json", "r") as file:
-
-            settings = json.load(file)
+        settings = load_settings()
 
         extensions = settings["rules"][rule]["extensions"]
 
@@ -196,6 +213,35 @@ def open_settings():
             f"Destination:\n"
             f"{destination or 'Default Folder'}"
         )
+        
+        ext_listbox.delete(0, tk.END)
+
+        for ext in extensions:
+            ext_listbox.insert(tk.END, ext)
+            
+            
+    def add_extension():
+        rule = rule_var.get()
+        if not rule:
+            return
+
+        new_ext = tk.simpledialog.askstring(
+            "Add Extension",
+            "Enter extension like .pdf"
+        )
+
+        if not new_ext:
+            return
+
+        settings = load_settings()
+
+        if new_ext not in settings["rules"][rule]["extensions"]:
+            settings["rules"][rule]["extensions"].append(new_ext)
+
+            save_settings(settings)
+
+            refresh_rule_info()
+            
         
     
     def change_destination():
@@ -234,7 +280,15 @@ def open_settings():
         command=change_destination
     )
 
-    destination_button.pack(pady=5)        
+    destination_button.pack(pady=5)
+    
+    
+    add_ext_button = tk.Button(
+        settings_window,
+        text="Add Extension",
+        command=lambda: add_extension()
+    )
+    add_ext_button.pack(pady=5)      
         
         
 
